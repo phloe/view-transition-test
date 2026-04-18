@@ -17,7 +17,13 @@ if (heroVideo) {
   const id = heroVideo.dataset.videoId;
   const stored = sessionStorage.getItem(`vt-time-${id}`);
   if (stored !== null) {
-    heroVideo.currentTime = parseFloat(stored);
+    const t = parseFloat(stored);
+    const doSeek = () => { heroVideo.currentTime = t; };
+    if (heroVideo.readyState >= 1) {
+      doSeek();
+    } else {
+      heroVideo.addEventListener('loadedmetadata', doSeek, { once: true });
+    }
     sessionStorage.removeItem(`vt-time-${id}`);
   }
 }
