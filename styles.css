@@ -1,17 +1,5 @@
 /* styles.css */
 
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-group(video-1),
-::view-transition-group(video-2),
-::view-transition-group(video-3),
-::view-transition-group(video-4) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -117,7 +105,6 @@ body {
 .article-hero {
   width: 100%;
   aspect-ratio: 16 / 9;
-  display: block;
   background: #111;
 }
 
@@ -177,4 +164,18 @@ body {
   line-height: 1.75;
   color: #333;
   margin-bottom: 1.25rem;
+}
+
+/* ── View transitions ── */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(video-1),
+::view-transition-group(video-2),
+::view-transition-group(video-3),
+::view-transition-group(video-4) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
