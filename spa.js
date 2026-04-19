@@ -87,6 +87,8 @@ function withTransition(callback) {
 // ── Feed view ──
 function renderFeed() {
   const app = document.getElementById('app');
+  const activeVideo = document.querySelector('#article-hero video');
+  if (activeVideo) activeVideo.remove();
   app.innerHTML = '';
 
   const feed = document.createElement('div');
@@ -138,6 +140,7 @@ function renderFeed() {
 // ── Article view ──
 function renderArticle(reel, video) {
   const app = document.getElementById('app');
+  video.remove();
   app.innerHTML = '';
 
   const hero = document.createElement('div');
@@ -208,7 +211,6 @@ function openArticle(id) {
 
 function closeArticle() {
   const video = document.querySelector('#article-hero video');
-  const id = parseInt(video.dataset.id);
   const tag = document.querySelector('.article-tag');
   const title = document.querySelector('.article-title');
 
