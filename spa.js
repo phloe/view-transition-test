@@ -85,9 +85,9 @@ function withTransition(callback) {
 }
 
 // ── Feed view ──
-function renderFeed() {
+function renderFeed(preserveTransitionId = null) {
   const app = document.getElementById('app');
-  const activeVideo = document.querySelector('#article-hero video');
+  const activeVideo = document.querySelector('#article-container video');
   if (activeVideo) activeVideo.remove();
   app.innerHTML = '';
 
@@ -96,7 +96,7 @@ function renderFeed() {
 
   REELS.forEach(reel => {
     const video = videoEls[reel.id];
-    video.style.viewTransitionName = '';
+    if (reel.id !== preserveTransitionId) video.style.viewTransitionName = '';
 
     const card = document.createElement('div');
     card.className = 'card';
@@ -104,10 +104,13 @@ function renderFeed() {
 
     const overlay = document.createElement('div');
     overlay.className = 'card-overlay';
+    if (reel.id === preserveTransitionId) overlay.style.viewTransitionName = 'hero-gradient';
+
 
     const tag = document.createElement('span');
     tag.className = 'card-tag';
     tag.textContent = reel.tag;
+    if (reel.id === preserveTransitionId) tag.style.viewTransitionName = 'hero-tag';
 
     const bottom = document.createElement('div');
     bottom.className = 'card-bottom';
@@ -115,6 +118,7 @@ function renderFeed() {
     const title = document.createElement('h2');
     title.className = 'card-title';
     title.textContent = reel.title;
+    if (reel.id === preserveTransitionId) title.style.viewTransitionName = 'hero-title';
 
     const divider = document.createElement('hr');
     divider.className = 'card-divider';
@@ -127,9 +131,36 @@ function renderFeed() {
     byline.className = 'card-byline';
     byline.textContent = reel.byline;
 
+    const progress = document.createElement('div');
+    progress.className = 'card-progress';
+
+    const progressTime = document.createElement('span');
+    progressTime.className = 'card-progress-time';
+
+    const progressTrack = document.createElement('div');
+    progressTrack.className = 'card-progress-track';
+
+    const progressFill = document.createElement('div');
+    progressFill.className = 'card-progress-fill';
+
+    const updateProgress = () => {
+      if (!video.duration) return;
+      progressFill.style.width = (video.currentTime / video.duration * 100) + '%';
+      const s = Math.floor(video.currentTime);
+      progressTime.textContent = `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+    };
+
+    if (video._progressHandler) video.removeEventListener('timeupdate', video._progressHandler);
+    video._progressHandler = updateProgress;
+    video.addEventListener('timeupdate', updateProgress);
+    updateProgress();
+
+    if (reel.id === preserveTransitionId) progress.style.viewTransitionName = 'hero-progress';
+    progressTrack.appendChild(progressFill);
+    progress.append(progressTime, progressTrack);
     bottom.append(title, divider, excerpt, byline);
     overlay.append(tag, bottom);
-    card.append(video, overlay);
+    card.append(video, overlay, progress);
     card.addEventListener('click', () => openArticle(reel.id));
     feed.appendChild(card);
   });
@@ -143,25 +174,44 @@ function renderArticle(reel, video) {
   video.remove();
   app.innerHTML = '';
 
-  const hero = document.createElement('div');
-  hero.id = 'article-hero';
-  hero.appendChild(video);
+  const backdrop = document.createElement('div');
+  backdrop.id = 'article-backdrop';
 
-  const panel = document.createElement('div');
-  panel.id = 'article-panel';
+  const container = document.createElement('div');
+  container.id = 'article-container';
 
-  const inner = document.createElement('div');
-  inner.className = 'panel-inner';
+  const gradient = document.createElement('div');
+  gradient.className = 'article-gradient';
+  gradient.style.viewTransitionName = 'hero-gradient';
 
-  const back = document.createElement('button');
-  back.className = 'panel-back';
-  back.textContent = '← Back';
-  back.addEventListener('click', closeArticle);
+  const gradientBg = document.createElement('div');
+  gradientBg.className = 'article-gradient-bg';
 
   const tag = document.createElement('span');
   tag.className = 'article-tag';
   tag.textContent = reel.tag;
   tag.style.viewTransitionName = 'hero-tag';
+
+  const back = document.createElement('button');
+  back.className = 'panel-back';
+  back.textContent = '✕';
+  back.addEventListener('click', closeArticle);
+
+  const panel = document.createElement('div');
+  panel.id = 'article-panel';
+  panel.addEventListener('click', () => {
+    panel.classList.toggle('expanded');
+    gradientBg.classList.toggle('expanded');
+  });
+
+  const handle = document.createElement('div');
+  handle.className = 'panel-handle';
+  const handleBar = document.createElement('div');
+  handleBar.className = 'panel-handle-bar';
+  handle.appendChild(handleBar);
+
+  const inner = document.createElement('div');
+  inner.className = 'panel-inner';
 
   const title = document.createElement('h1');
   title.className = 'article-title';
@@ -184,9 +234,34 @@ function renderArticle(reel, video) {
     body.appendChild(p);
   });
 
-  inner.append(back, tag, title, byline, excerpt, body);
-  panel.appendChild(inner);
-  app.append(hero, panel);
+  const progress = document.createElement('div');
+  progress.className = 'card-progress';
+  const progressTime = document.createElement('span');
+  progressTime.className = 'card-progress-time';
+  const progressTrack = document.createElement('div');
+  progressTrack.className = 'card-progress-track';
+  const progressFill = document.createElement('div');
+  progressFill.className = 'card-progress-fill';
+
+  const updateProgress = () => {
+    if (!video.duration) return;
+    progressFill.style.width = (video.currentTime / video.duration * 100) + '%';
+    const s = Math.floor(video.currentTime);
+    progressTime.textContent = `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+  };
+  if (video._progressHandler) video.removeEventListener('timeupdate', video._progressHandler);
+  video._progressHandler = updateProgress;
+  video.addEventListener('timeupdate', updateProgress);
+  updateProgress();
+
+  progress.style.viewTransitionName = 'hero-progress';
+  progressTrack.appendChild(progressFill);
+  progress.append(progressTime, progressTrack);
+
+  inner.append(title, byline, excerpt, body);
+  panel.append(handle, inner);
+  container.append(video, gradient, gradientBg, tag, progress, panel);
+  app.append(backdrop, container, back);
 }
 
 function openArticle(id) {
@@ -195,33 +270,57 @@ function openArticle(id) {
   const video = videoEls[id];
   const tag = card.querySelector('.card-tag');
   const title = card.querySelector('.card-title');
+  const overlay = card.querySelector('.card-overlay');
+  const cardProgress = card.querySelector('.card-progress');
 
   video.style.viewTransitionName = 'hero-video';
   tag.style.viewTransitionName = 'hero-tag';
   title.style.viewTransitionName = 'hero-title';
+  overlay.style.viewTransitionName = 'hero-gradient';
+  cardProgress.style.viewTransitionName = 'hero-progress';
 
-  withTransition(() => {
+  const t = withTransition(() => {
     Object.entries(videoEls).forEach(([vid_id, v]) => {
       if (parseInt(vid_id) !== id) v.pause();
     });
     renderArticle(reel, video);
+  });
+  if (t && t.finished) t.finished.then(() => {
     video.style.viewTransitionName = '';
+    const g = document.querySelector('.article-gradient');
+    if (g) g.style.viewTransitionName = '';
+    const p = document.querySelector('#article-container .card-progress');
+    if (p) p.style.viewTransitionName = '';
   });
 }
 
 function closeArticle() {
-  const video = document.querySelector('#article-hero video');
+  const video = document.querySelector('#article-container video');
+  const id = parseInt(video.dataset.id);
   const tag = document.querySelector('.article-tag');
   const title = document.querySelector('.article-title');
+  const gradient = document.querySelector('.article-gradient');
+  const articleProgress = document.querySelector('#article-container .card-progress');
 
   video.style.viewTransitionName = 'hero-video';
   tag.style.viewTransitionName = 'hero-tag';
   title.style.viewTransitionName = 'hero-title';
+  gradient.style.viewTransitionName = 'hero-gradient';
+  articleProgress.style.viewTransitionName = 'hero-progress';
 
-  withTransition(() => {
-    renderFeed();
+  const t = withTransition(() => {
+    renderFeed(id);
     Object.values(videoEls).forEach(v => v.play());
+  });
+  if (t && t.finished) t.finished.then(() => {
     video.style.viewTransitionName = '';
+    const card = document.querySelector(`.card[data-id="${id}"]`);
+    if (card) {
+      card.querySelector('.card-tag').style.viewTransitionName = '';
+      card.querySelector('.card-title').style.viewTransitionName = '';
+      card.querySelector('.card-overlay').style.viewTransitionName = '';
+      card.querySelector('.card-progress').style.viewTransitionName = '';
+    }
   });
 }
 
