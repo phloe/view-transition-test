@@ -135,10 +135,93 @@ function renderFeed() {
   app.appendChild(feed);
 }
 
-// ── Placeholders (defined in Task 3) ──
-function openArticle(id) {}
-function closeArticle() {}
-function renderArticle(reel, video) {}
+// ── Article view ──
+function renderArticle(reel, video) {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  const hero = document.createElement('div');
+  hero.id = 'article-hero';
+  hero.appendChild(video);
+
+  const panel = document.createElement('div');
+  panel.id = 'article-panel';
+
+  const inner = document.createElement('div');
+  inner.className = 'panel-inner';
+
+  const back = document.createElement('button');
+  back.className = 'panel-back';
+  back.textContent = '← Back';
+  back.addEventListener('click', closeArticle);
+
+  const tag = document.createElement('span');
+  tag.className = 'article-tag';
+  tag.textContent = reel.tag;
+  tag.style.viewTransitionName = 'hero-tag';
+
+  const title = document.createElement('h1');
+  title.className = 'article-title';
+  title.textContent = reel.title;
+  title.style.viewTransitionName = 'hero-title';
+
+  const byline = document.createElement('p');
+  byline.className = 'article-byline';
+  byline.textContent = reel.byline;
+
+  const excerpt = document.createElement('p');
+  excerpt.className = 'article-excerpt';
+  excerpt.textContent = reel.excerpt;
+
+  const body = document.createElement('div');
+  body.className = 'article-body';
+  reel.body.forEach(para => {
+    const p = document.createElement('p');
+    p.textContent = para;
+    body.appendChild(p);
+  });
+
+  inner.append(back, tag, title, byline, excerpt, body);
+  panel.appendChild(inner);
+  app.append(hero, panel);
+}
+
+function openArticle(id) {
+  const reel = REELS.find(r => r.id === id);
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  const video = videoEls[id];
+  const tag = card.querySelector('.card-tag');
+  const title = card.querySelector('.card-title');
+
+  video.style.viewTransitionName = 'hero-video';
+  tag.style.viewTransitionName = 'hero-tag';
+  title.style.viewTransitionName = 'hero-title';
+
+  withTransition(() => {
+    Object.entries(videoEls).forEach(([vid_id, v]) => {
+      if (parseInt(vid_id) !== id) v.pause();
+    });
+    renderArticle(reel, video);
+    video.style.viewTransitionName = '';
+  });
+}
+
+function closeArticle() {
+  const video = document.querySelector('#article-hero video');
+  const id = parseInt(video.dataset.id);
+  const tag = document.querySelector('.article-tag');
+  const title = document.querySelector('.article-title');
+
+  video.style.viewTransitionName = 'hero-video';
+  tag.style.viewTransitionName = 'hero-tag';
+  title.style.viewTransitionName = 'hero-title';
+
+  withTransition(() => {
+    renderFeed();
+    Object.values(videoEls).forEach(v => v.play());
+    video.style.viewTransitionName = '';
+  });
+}
 
 // ── Init ──
 initVideoPool();
