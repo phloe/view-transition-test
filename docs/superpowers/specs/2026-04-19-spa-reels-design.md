@@ -107,7 +107,7 @@ Body paragraphs are the same lorem-style content used in the MPA demo article pa
 
 ### Overlay styling
 
-- Dark gradient: `linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.92) 100%)`
+- Dark gradient: `linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0,0,0,0.3) 45%, rgba(0,0,0,0.65) 62%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,0.92) 100%)`
 - Category pill: `position: absolute; top: 12px; left: 12px` — pill shape, frosted glass (`background: rgba(255,255,255,0.15); backdrop-filter: blur(8px)`)
 - Bottom block: `position: absolute; bottom: 0; left: 0; right: 0; padding: 16px`
 - Title: `font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 8px`
