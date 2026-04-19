@@ -39,7 +39,7 @@ No changes to any existing files (`index.html`, `styles.css`, `transition.js`, `
 const REELS = [
   {
     id: 1,
-    src: 'videos/bunny-trailer.mp4',
+    src: 'videos/vertical-1.mp4',
     tag: 'Nature',
     title: 'Big Buck Bunny Returns to the Forest',
     excerpt: 'A gentle giant navigates the woodland politics of theft, mischief, and surprising revenge in this classic open-source film.',
@@ -48,7 +48,7 @@ const REELS = [
   },
   {
     id: 2,
-    src: 'videos/sintel-trailer.mp4',
+    src: 'videos/vertical-2.mp4',
     tag: 'Sci-Fi',
     title: 'Elephants Dream: A Vision of Surreal Machinery',
     excerpt: 'Two inhabitants of a strange mechanical world explore their environment — with very different ideas about what it means.',
@@ -57,7 +57,7 @@ const REELS = [
   },
   {
     id: 3,
-    src: 'videos/movie-300.mp4',
+    src: 'videos/vertical-3.mp4',
     tag: 'Action',
     title: 'For Bigger Blazes: How Far Is Too Far?',
     excerpt: 'A high-octane short that asks the eternal question: when explosions are this beautiful, does narrative even matter?',
@@ -66,7 +66,7 @@ const REELS = [
   },
   {
     id: 4,
-    src: 'videos/bunny-movie.mp4',
+    src: 'videos/vertical-4.mp4',
     tag: 'Adventure',
     title: 'For Bigger Escapes: The Open Road Awaits',
     excerpt: 'Speed, freedom, and the open horizon — a kinetic meditation on going fast and never looking back.',
